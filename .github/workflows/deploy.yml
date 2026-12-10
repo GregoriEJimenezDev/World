@@ -30,8 +30,6 @@ jobs:
     name: Publicar imagen y desplegar
     needs: test
     runs-on: ubuntu-latest
-    env:
-      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
     steps:
       - name: Descargar el repositorio
         uses: actions/checkout@v4
@@ -55,5 +53,11 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/world:${{ github.sha }}
 
       - name: Iniciar despliegue en Render
-        if: ${{ env.RENDER_DEPLOY_HOOK != '' }}
-        run: curl -f -X POST "$RENDER_DEPLOY_HOOK"
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "::warning::El secreto RENDER_DEPLOY_HOOK no está configurado; se omitió el despliegue automático en Render."
+            exit 0
+          fi
+          curl -f -X POST "$RENDER_DEPLOY_HOOK"
