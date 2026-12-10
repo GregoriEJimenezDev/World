@@ -1,0 +1,17 @@
+# Sistema operativo
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editores / IDEs
+.vscode/
+.idea/
+*.swp
+
+# Variables de entorno y logs
+.env
+.env.*
+*.log
+
+# Scripts locales temporales
+setup.ps1
