@@ -1,47 +1,45 @@
-# Hola Mundo · iOS Web App (CI/CD con Docker Hub y Render.com)
+# World
 
-Aplicación web estática estilo iOS a pantalla completa servida con **Nginx (`nginx:alpine`)**, construida y publicada automáticamente con **GitHub Actions** hacia **Docker Hub** y desplegada en **Render.com**.
+Una pequeña ventana al planeta: una app web ligera en **Node.js + Express** con una interfaz adaptable, estado del servicio y publicación continua con **Docker**, **GitHub Actions** y **Render**.
 
-## Estructura del proyecto
+## Ejecutar localmente
 
-- `hola_mundo_ios_web_app.html`: Página web clásica y minimalista con `¡Hola, Mundo!`.
-- `Dockerfile`: Imagen basada en `nginx:alpine` que sirve el HTML en el puerto `80`.
-- `.github/workflows/deploy.yml`: Pipeline de CI/CD que se ejecuta en cada `push` a `main`.
-- `.gitignore`: Exclusiones locales de sistema, editor, entorno y logs.
+Requiere Node.js 22 o superior.
 
----
-
-## 1. Configurar los 3 secretos en GitHub
-
-En tu repositorio de GitHub, ve a **Settings → Secrets and variables → Actions → New repository secret** y crea estos tres secretos:
-
-1. `DOCKERHUB_USERNAME`: Tu usuario de Docker Hub (en minúsculas).
-2. `DOCKERHUB_TOKEN`: Un **Access Token** de Docker Hub (en Docker Hub: **Account Settings → Personal access tokens → Generate new token** con permisos de *Read & Write*).
-3. `RENDER_DEPLOY_HOOK`: La URL del **Deploy Hook** que obtendrás en Render.com en el siguiente paso.
-
----
-
-## 2. Configurar el Web Service en Render.com
-
-1. Inicia sesión en [Render.com](https://render.com) y haz clic en **New + → Web Service**.
-2. Selecciona **Deploy an existing image from a registry**.
-3. En **Image URL**, introduce:
-   ```text
-   docker.io/<TU_DOCKERHUB_USERNAME>/hola-mundo-ios:latest
-   ```
-   *(Asegúrate de que el repositorio en Docker Hub sea público, o configura las credenciales del registro en Render si es privado).*
-4. Elige el plan (por ejemplo **Free**). Render detectará el puerto `80` del `Dockerfile` (si te pide puerto, indica `80` o `PORT=80`).
-5. Crea el servicio, ve a su pestaña **Settings → Deploy Hook**, copia la URL generada y guárdala en GitHub como el secreto `RENDER_DEPLOY_HOOK`.
-
-A partir de ese momento, cada `git push` a la rama `main` reconstruirá la imagen `hola-mundo-ios` (`latest` y `${{ github.sha }}`), la subirá a Docker Hub y disparará el redespliegue automático en Render.com.
-
----
-
-## Prueba local opcional con Docker
-
-```cmd
-docker build -t hola-mundo-ios .
-docker run -d -p 8080:80 hola-mundo-ios
+```bash
+npm ci
+npm test
+npm start
 ```
 
-Luego abre `http://localhost:8080` en tu navegador.
+Abre [http://localhost:3000](http://localhost:3000). El puerto puede cambiarse con la variable `PORT`.
+
+## Rutas
+
+| Ruta | Método | Descripción |
+| --- | --- | --- |
+| `/` | `GET` | Página World con información de la ejecución |
+| `/health` | `GET` | Estado del servicio en JSON |
+
+## Docker
+
+```bash
+docker build -t world-app .
+docker run --rm -p 3000:3000 world-app
+```
+
+La imagen usa Node.js 22 Alpine, ejecuta el proceso como usuario sin privilegios y comprueba `/health`.
+
+## Publicación continua
+
+El workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) ejecuta las pruebas en cada `push` a `main` y también puede iniciarse manualmente desde **Actions**. Si configuras las credenciales, construye y publica `world-app` en Docker Hub con etiquetas `latest` y el SHA del commit; después invoca el deploy hook de Render.
+
+En **Settings → Secrets and variables → Actions**, configura:
+
+| Secreto | Uso |
+| --- | --- |
+| `DOCKERHUB_USERNAME` | Usuario de Docker Hub |
+| `DOCKERHUB_TOKEN` | Token de Docker Hub con permisos de escritura |
+| `RENDER_DEPLOY_HOOK` | Deploy Hook del Web Service en Render |
+
+En Render, crea un Web Service usando la imagen `docker.io/<USUARIO_DOCKERHUB>/world-app:latest`, puerto `3000`, y copia su Deploy Hook a `RENDER_DEPLOY_HOOK`. Sin estos secretos, el job de pruebas sigue funcionando y los pasos de publicación/despliegue se omiten.

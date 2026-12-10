@@ -12,6 +12,7 @@ Desktop.ini
 .env
 .env.*
 *.log
+node_modules/
 
 # Scripts locales temporales
 setup.ps1
