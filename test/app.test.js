@@ -18,14 +18,13 @@ describe('World web app', () => {
     });
   });
 
-  it('serves the World landing page as HTML', async () => {
+  it('serves the classic Hola Mundo landing page as HTML', async () => {
     const response = await fetch(`${baseUrl}/`);
     const html = await response.text();
 
     assert.equal(response.status, 200);
     assert.match(response.headers.get('content-type'), /text\/html/);
-    assert.match(html, /One world\./);
-    assert.match(html, /Endless/);
+    assert.match(html, /<h1>¡Hola, Mundo!<\/h1>/);
   });
 
   it('reports the app health as JSON', async () => {
